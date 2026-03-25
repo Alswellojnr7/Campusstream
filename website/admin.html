@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="navbar">
+    <h1>Admin Panel</h1>
+</div>
+
+<div style="margin-top:80px; padding:20px;">
+    <input type="file" id="fileInput">
+    <button onclick="uploadMovie()">Upload</button>
+</div>
+
+<div class="row">
+    <h2>Manage Movies</h2>
+    <div class="movies" id="movieRow"></div>
+</div>
+
+<script>
+
+// UPLOAD
+function uploadMovie() {
+
+    const file = document.getElementById("fileInput").files[0];
+
+    if (!file) {
+        alert("Select a file first!");
+        return;
+    }
+
+    fetch("/upload", {
+        method: "POST",
+        body: file
+    })
+    .then(() => {
+        alert("Uploaded!");
+        location.reload();
+    });
+}
+
+// LOAD MOVIES
+fetch("/movies-list")
+.then(res => res.json())
+.then(movies => {
+
+    const row = document.getElementById("movieRow");
+
+    movies.forEach(movie => {
+
+        const title = movie.replace(".mp4","");
+
+        const container = document.createElement("div");
+        container.style.position = "relative";
+
+        container.innerHTML = `
+            <img src="/movies/${title}.jpg">
+            <button onclick="deleteMovie('${movie}')">&times;</button>
+        `;
+
+        row.appendChild(container);
+    });
+});
+
+// DELETE
+function deleteMovie(movie) {
+
+    if (!confirm("Delete this movie?")) return;
+
+    fetch("/delete?name=" + movie)
+    .then(() => {
+        alert("Deleted!");
+        location.reload();
+    });
+}
+
+</script>
+
+</body>
+</html>

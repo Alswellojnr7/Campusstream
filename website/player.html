@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+
+<body style="background:black; display:flex; justify-content:center; align-items:center; height:100vh;">
+
+<video id="video" controls autoplay width="80%"></video>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const videoName = params.get("video");
+
+const video = document.getElementById("video");
+video.src = "/movies/" + videoName;
+
+// LOAD SAVED TIME
+const savedTime = localStorage.getItem(videoName);
+if (savedTime) {
+    video.currentTime = savedTime;
+}
+
+// SAVE TIME
+video.addEventListener("timeupdate", () => {
+    localStorage.setItem(videoName, video.currentTime);
+});
+</script>
+
+</body>
+</html>

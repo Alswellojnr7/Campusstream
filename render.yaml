@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: campusstream
+    runtime: java
+    buildCommand: javac server/Main.java
+    startCommand: java server.Main

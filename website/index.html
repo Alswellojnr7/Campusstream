@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>CampusStream</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <h1>CampusStream</h1>
+</div>
+
+<!-- SEARCH -->
+<div class="search-box">
+    <input type="text" id="search" placeholder="Search movies...">
+</div>
+
+<!-- HERO -->
+<div class="hero" id="hero"></div>
+
+<!-- CONTINUE WATCHING -->
+<div class="row">
+    <h2>Continue Watching</h2>
+    <div class="movies" id="continueRow"></div>
+</div>
+
+<!-- ALL MOVIES -->
+<div class="row">
+    <h2>Movies</h2>
+    <div class="movies" id="movieRow"></div>
+</div>
+
+<script>
+
+let allMovies = [];
+
+// FETCH MOVIES
+fetch("/movies-list")
+.then(res => res.json())
+.then(movies => {
+
+    allMovies = movies;
+
+    const hero = document.getElementById("hero");
+
+    if (movies.length > 0) {
+        hero.style.backgroundImage = `url('/movies/${movies[0].replace(".mp4",".jpg")}')`;
+    }
+
+    displayMovies(movies);
+    showContinueWatching(movies);
+});
+
+// DISPLAY MOVIES
+function displayMovies(movies) {
+
+    const row = document.getElementById("movieRow");
+    row.innerHTML = "";
+
+    movies.forEach(movie => {
+
+        const title = movie.replace(".mp4","");
+
+        const card = document.createElement("div");
+        card.className = "movie-card";
+
+        card.innerHTML = `
+            <img src="/movies/${title}.jpg">
+
+            <div class="overlay">
+                <div class="play-btn">&#9658;</div>
+                <div class="movie-title">${title}</div>
+            </div>
+        `;
+
+        card.onclick = () => {
+            window.location.href = "player.html?video=" + movie;
+        };
+
+        row.appendChild(card);
+    });
+}
+
+// CONTINUE WATCHING
+function showContinueWatching(movies) {
+
+    const row = document.getElementById("continueRow");
+    row.innerHTML = "";
+
+    movies.forEach(movie => {
+
+        const time = localStorage.getItem(movie);
+
+        if (time && time > 10) {
+
+            const title = movie.replace(".mp4","");
+
+            const card = document.createElement("div");
+            card.className = "movie-card";
+
+            card.innerHTML = `
+                <img src="/movies/${title}.jpg">
+
+                <div class="overlay">
+                    <div class="play-btn">&#9658;</div>
+                    <div class="movie-title">${title}</div>
+                </div>
+            `;
+
+            card.onclick = () => {
+                window.location.href = "player.html?video=" + movie;
+            };
+
+            row.appendChild(card);
+        }
+    });
+}
+
+// SEARCH
+document.getElementById("search").addEventListener("input", function() {
+
+    const value = this.value.toLowerCase();
+
+    const filtered = allMovies.filter(movie =>
+        movie.toLowerCase().includes(value)
+    );
+
+    displayMovies(filtered);
+});
+
+</script>
+
+</body>
+</html>
